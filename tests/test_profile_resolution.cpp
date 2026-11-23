@@ -85,12 +85,15 @@ private Q_SLOTS:
         runtime.configure(c);
         runtime.setDesktop("empty", { });
         QCOMPARE(colors(), (QVariantList { "#00ff00", "#0000ff", "#0000ff" }));
-        c.presets[1].effects[42] = { }; // An explicitly cleared element still stays off.
+        c.presets[1].effects[42] = { }; // Removing the last effect restores Default inheritance.
         runtime.configure(c);
-        QCOMPARE(colors(), (QVariantList { "#00ff00", "#000000", "#0000ff" }));
+        QCOMPARE(colors(), (QVariantList { "#00ff00", "#0000ff", "#0000ff" }));
         runtime.setDesktop("empty", { { }, Qt::ControlModifier });
-        QCOMPARE(colors(), (QVariantList { "#00ffff", "#000000", "#0000ff" }));
+        QCOMPARE(colors(), (QVariantList { "#00ffff", "#0000ff", "#0000ff" }));
         c.presets[0].effects[DefaultAssignment] = { { InlineColorId, 100, QColor(Qt::white) } };
+        runtime.configure(c);
+        QCOMPARE(colors(), (QVariantList { "#00ffff", "#ffffff", "#ffffff" }));
+        c.presets[1].effects[42] = { { InlineColorId, 100, QColor(Qt::black) } };
         runtime.configure(c);
         QCOMPARE(colors(), (QVariantList { "#00ffff", "#000000", "#ffffff" }));
     }
@@ -126,7 +129,17 @@ private Q_SLOTS:
         c.presets[1].effects[DefaultAssignment] = { { InlineColorId, 100, QColor(Qt::cyan) } };
         runtime.configure(c);
         QCOMPARE(colors(), (QVariantList { "#00ffff", "#00ff00", "#00ffff" }));
-        c.presets[1].effects[FirstStripId] = { }; // Explicit strip off overrides the default assignment.
+        c.presets[1].effects[FirstStripId] = { { InlineColorId, 100, QColor(Qt::magenta) } };
+        c.presets[1].effects[1] = { };
+        c.presets[1].base[FirstStripId] = { KeyMode::Static, Qt::transparent };
+        c.presets[1].base[1] = { KeyMode::Static, Qt::transparent };
+        runtime.configure(c);
+        QCOMPARE(colors(), (QVariantList { "#ff00ff", "#00ff00", "#ffff00" }));
+        c.presets[1].effects[FirstStripId] = { }; // A cleared strip inherits Default, not the app's cyan.
+        runtime.configure(c);
+        QCOMPARE(colors(), (QVariantList { "#ffff00", "#00ff00", "#ffff00" }));
+        c.presets[1].effects[FirstStripId] = { { InlineColorId, 100, QColor(Qt::black) } };
+        c.presets[1].effects.remove(1);
         runtime.configure(c);
         QCOMPARE(colors(), (QVariantList { "#000000", "#00ff00", "#000000" }));
     }
@@ -183,7 +196,7 @@ private Q_SLOTS:
         c.presets[1].effects[42] = { };
         runtime.configure(c);
         runtime.setDesktop("app", { });
-        QCOMPARE(colors(), (QVariantList { "#00ffff", "#000000", "#0000ff" }));
+        QCOMPARE(colors(), (QVariantList { "#00ffff", "#00ff00", "#0000ff" }));
     }
     void microphoneAssignmentsComposeAndRestoreCurrentLayer()
     {

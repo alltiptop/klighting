@@ -200,5 +200,6 @@ Unassigned elements in a non-default preset inherit the same device's standard B
 from Default. Assigning one element replaces only that element; the rest keep inheriting.
 Own layers apply on top; Default's layers do not. Above-layer effects from Default are part
 of its inherited Base state and do not override the application's own assignments or layers.
-Explicitly empty key or strip assignments mean off. An empty default assignment leaves
-other elements inherited; assign black Solid Color if the entire preset should stay dark.
+Empty Base effect lists for keys or strips also inherit Default, including after the last
+effect is removed. An empty default assignment leaves other elements inherited; assign
+black Solid Color to keep an element or the entire preset intentionally dark.

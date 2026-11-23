@@ -61,10 +61,11 @@ Local effect IDs are scoped by device profile at runtime. Unassigned elements in
 device Base inherit the matching Default device's standard state, including local-effect
 references, gradients and above-layer assignments. Default modifier layers are never inherited.
 The selected preset's Base assignments replace only their own elements, and its own layers
-and above-layer assignments apply afterward. Explicit empty key or strip lists stay off;
-an empty default list leaves unassigned elements inherited. A black solid effect can represent
-an intentionally dark preset. Resolution uses the device description to expand strip defaults
-and gradients and never materializes inherited assignments in the saved profile.
+and above-layer assignments apply afterward. Empty Base effect lists and their transparent
+editor styles inherit Default, including when they override a nonempty app-wide or strip list.
+An empty default list leaves unassigned elements inherited. A black solid effect can represent
+an intentionally dark element or preset. Resolution uses the device description to expand
+strip defaults and gradients and never materializes inherited assignments in the saved profile.
 
 Device management retains each resolved profile/layer, its styles, assignments and used
 effect IDs. Observed window/key state is always updated; unchanged selection reuses that

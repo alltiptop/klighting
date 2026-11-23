@@ -495,8 +495,7 @@ DeviceProfile resolvedDeviceProfile(const PresetCollection& c, int index, const 
     auto base = *fallback;
     qualify(base);
     KeyboardLayer ownBase { { }, { }, result.base, result.effects, result.gradients };
-    // New profiles store an empty default list. It leaves unassigned elements inherited;
-    // explicit empty lists for individual keys or strips still turn those elements off.
+    // An empty app-wide list leaves unassigned elements inherited.
     if (ownBase.effects.value(DefaultAssignment).isEmpty())
         ownBase.effects.remove(DefaultAssignment);
     if (description.capabilities.testFlag(DeviceCapability::PerKeyColor)
@@ -508,12 +507,33 @@ DeviceProfile resolvedDeviceProfile(const PresetCollection& c, int index, const 
         base.base = baseStyles;
         base.gradients.clear();
         base.effectOverrides.clear();
-        const auto ownStyles = expandStyles(ownBase.styles, ownBase.gradients, description);
-        const auto ownEffects = expandedEffects(ownBase.effects, ownStyles, description);
-        ownBase.effects = ownEffects;
-        for (auto it = ownEffects.cbegin(); it != ownEffects.cend(); ++it)
-            if (!ownStyles.contains(it.key()) || ownStyles[it.key()].mode == KeyMode::Inherit)
-                ownBase.styles.insert(it.key(), { KeyMode::Static, Qt::transparent });
+        ownBase.styles = expandStyles(ownBase.styles, ownBase.gradients, description);
+        ownBase.effects = expandedEffects(ownBase.effects, ownBase.styles, description);
+        ownBase.gradients.clear();
+        // Strip assignments are expanded now; do not reapply them to cleared elements.
+        for (const auto& strip : description.strips) {
+            ownBase.styles.remove(strip.id);
+            ownBase.effects.remove(strip.id);
+        }
+        // The editor keeps transparent styles after removing the last effect. Neither
+        // those markers nor empty lists should replace Default's state. Expand first
+        // so a cleared element also opts out of this preset's app-wide/strip effects.
+        for (auto it = ownBase.styles.begin(); it != ownBase.styles.end();) {
+            if (it->mode == KeyMode::Static && it->color.alpha() == 0
+                && ownBase.effects.value(it.key()).isEmpty())
+                it = ownBase.styles.erase(it);
+            else
+                ++it;
+        }
+        for (auto it = ownBase.effects.begin(); it != ownBase.effects.end();) {
+            if (it->isEmpty())
+                it = ownBase.effects.erase(it);
+            else {
+                if (!ownBase.styles.contains(it.key()) || ownBase.styles[it.key()].mode == KeyMode::Inherit)
+                    ownBase.styles.insert(it.key(), { KeyMode::Static, Qt::transparent });
+                ++it;
+            }
+        }
         // Reuse layer composition to merge the two bases after expanding strip defaults
         // and gradients. Only this temporary layer is used, never Default's modifiers.
         base.layers = { ownBase };

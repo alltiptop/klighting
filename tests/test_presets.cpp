@@ -27,6 +27,66 @@ class PresetsTest : public QObject
     }
 private Q_SLOTS:
     void init() { QVERIFY(QDir(presetDirectory()).removeRecursively()); }
+    void emptyKeyboardAssignmentsInheritDefault_data()
+    {
+        QTest::addColumn<bool>("emptyLists");
+        QTest::addColumn<bool>("editorStyles");
+        QTest::addColumn<bool>("ownDefault");
+        QTest::newRow("missing") << false << false << false;
+        QTest::newRow("transparent-marker") << false << true << false;
+        QTest::newRow("empty") << true << false << false;
+        QTest::newRow("editor-empty") << true << true << false;
+        QTest::newRow("editor-empty-with-default") << true << true << true;
+        QTest::newRow("empty-with-default") << true << false << true;
+    }
+    void emptyKeyboardAssignmentsInheritDefault()
+    {
+        QFETCH(bool, emptyLists);
+        QFETCH(bool, editorStyles);
+        QFETCH(bool, ownDefault);
+        DeviceDescription d { "keyboard", "Keyboard", DeviceCapability::Color | DeviceCapability::PerKeyColor,
+            { { 7, "A", { } }, { 11, "B", { } }, { 42, "C", { } }, { 55, "D", { } }, { 91, "E", { } } },
+            { } };
+        auto c = defaultCollection(d.id);
+        auto& base = c.presets[0];
+        EffectPreset local;
+        local.id = "local";
+        local.type = "solid";
+        local.solidColor = Qt::yellow;
+        base.localEffects = { local };
+        base.effects[DefaultAssignment] = { { InlineColorId, 100, Qt::blue } };
+        base.effects[7] = { { local.id } };
+        base.base[11] = { KeyMode::Static, Qt::red };
+        base.effects[42] = { { InlineColorId, 100, Qt::black } };
+        LightingPreset app;
+        app.id = "app";
+        app.keyboardDeviceId = d.id;
+        app.effects[DefaultAssignment]
+            = ownDefault ? EffectList { { InlineColorId, 100, Qt::cyan } } : EffectList { };
+        app.effects[55] = { { InlineColorId, 100, Qt::magenta } };
+        for (int id : { 7, 11, 42 }) {
+            if (emptyLists)
+                app.effects[id] = { };
+            if (editorStyles)
+                app.base[id] = { KeyMode::Static, Qt::transparent };
+        }
+        QString error;
+        const auto parsed = parsePreset(QJsonDocument(presetJson(app)).toJson(), &error);
+        QVERIFY2(parsed, qPrintable(error));
+        c.presets.append(*parsed);
+        const auto saved = c;
+        const DeviceConfiguration device { "fixture", "one", d.id, "Keyboard" };
+        const auto resolved = resolvedDeviceProfile(c, 1, device, d);
+        const auto styles = deviceKeyStylesForLayer(resolved, d, -1);
+        const auto effects = deviceEffectsForLayer(resolved, d, -1, styles);
+        EffectPalette palette;
+        palette.configure(runtimeEffects(c), activeEffects(resolved, styles, d, effects));
+        const auto frame = lightingColors(resolved, styles, d, palette.colors(), effects);
+        QCOMPARE(frame.keys,
+            (QList<QColor> {
+                Qt::yellow, Qt::red, Qt::black, Qt::magenta, ownDefault ? Qt::cyan : Qt::blue }));
+        QCOMPARE(c, saved);
+    }
     void readerRecoversWhenPublishedIndexReplacesItsFiles()
     {
         const auto old = defaultCollection("test");
