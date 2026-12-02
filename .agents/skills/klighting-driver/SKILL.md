@@ -25,11 +25,10 @@ relevant sections of the [driver guide](../../../docs/device-drivers.md).
 - **Integration:** Shared build, installation and CI discover driver-owned declarations
   through generic mechanisms. Do not add a model to central target/artifact lists,
   dependency lists, catalogs or documentation inventories. Use `klighting_register_driver`,
-  module-local `dependencies.arch`, ordinary CMake install rules and the generic
-  `local_bundle` target; see [in-tree modules](../../../docs/device-drivers.md#in-tree-modules).
-  Keep module IDs, CMake
-  targets, resources and installed paths namespaced. Driver installation rules own
-  device files and legacy aliases; shared installers perform the common installation.
+  module-local `dependencies.arch` and ordinary CMake install rules. See the
+  [in-tree module guide](../../../docs/device-drivers.md#in-tree-modules).
+  Keep module IDs, CMake targets, resources and installed paths namespaced.
+  Each module declares its own device files for installation.
   Shared contract tests use synthetic devices, never a concrete model's implementation.
 - **Scope:** Adding a model supported by the existing API should change only its own
   directory. A missing capability requires a separately scoped, model-independent

@@ -105,9 +105,6 @@ add_executable(ambient_probe tools/probe.cpp)
 target_link_libraries(ambient_probe PRIVATE ambient_core Qt6::DBus)
 add_dependencies(ambient_probe klighting_drivers)
 
-qt_add_executable(klighting-plugin-check tools/check_plugins.cpp)
-target_link_libraries(klighting-plugin-check PRIVATE Qt6::Core)
-
 add_library(lighting_runtime STATIC src/service/lighting_runtime.cpp src/effects/microphone_effect.cpp)
 target_link_libraries(lighting_runtime PUBLIC ambient_core)
 qt_add_library(integration_startup_guard STATIC src/ipc/integration_startup_guard.cpp)
@@ -201,6 +198,9 @@ if(BUILD_KWIN_EFFECT)
     set_target_properties(ambientled PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
     set_property(TARGET ambientled APPEND PROPERTY AUTOMOC_MACRO_NAMES KWIN_EFFECT_FACTORY_SUPPORTED)
     target_link_libraries(ambientled PRIVATE ambient_core daemon_peer component_info KWin::kwin)
+    if(KWin_VERSION VERSION_GREATER_EQUAL "6.8")
+        target_compile_definitions(ambientled PRIVATE KLIGHTING_KWIN_PAINT_RETURNS_BOOL)
+    endif()
     target_include_directories(ambientled PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
     set_property(SOURCE src/kwin/main.cpp APPEND PROPERTY OBJECT_DEPENDS
         "${CMAKE_CURRENT_BINARY_DIR}/generated/metadata_build.json")
@@ -465,6 +465,8 @@ if(BUILD_TESTING)
     add_test(NAME power_tests COMMAND ${DBUS_RUN_SESSION} --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/session-bus.conf -- $<TARGET_FILE:power_tests>)
     set_tests_properties(power_tests PROPERTIES TIMEOUT 30)
     if(BUILD_KWIN_EFFECT)
+        qt_add_executable(klighting-plugin-check tools/check_plugins.cpp)
+        target_link_libraries(klighting-plugin-check PRIVATE Qt6::Core)
         foreach(mode IN ITEMS unresolved crash hang)
             qt_add_plugin(probe_${mode}_fixture SHARED CLASS_NAME ProbeFixture tests/fixtures/plugin_probe.cpp)
             target_link_libraries(probe_${mode}_fixture PRIVATE Qt6::Core)
@@ -552,23 +554,9 @@ endif()
 
 # Optional developer tools; normal builds do not require Python or formatters.
 include(cmake/BuildIdentity.cmake)
-add_custom_target(local_bundle
-    COMMAND ${CMAKE_COMMAND}
-        "-DBUNDLE_DIR=${CMAKE_BINARY_DIR}/local-bundle"
-        "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
-        "-DCHECKER=$<TARGET_FILE:klighting-plugin-check>"
-        "-DPLUGIN_DIR=${KDE_INSTALL_FULL_QTPLUGINDIR}" "-DDATA_DIR=${KDE_INSTALL_FULL_DATADIR}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/LocalBundle.cmake"
-    DEPENDS klightingd klighting-plugin-check klighting_drivers VERBATIM)
-if(BUILD_KWIN_EFFECT)
-    add_dependencies(local_bundle ambientled klighting_integration kcm_ambientled
-        kcm_ambientled_devices kcm_ambientled_presets kcm_ambientled_effects kcm_ambientled_applications)
-endif()
 find_package(Python3 QUIET COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
     if(BUILD_TESTING)
-        add_test(NAME installer_tests COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_installer.py")
         add_test(NAME driver_modules_tests COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_driver_modules.py")
         set_tests_properties(driver_modules_tests PROPERTIES TIMEOUT 60)

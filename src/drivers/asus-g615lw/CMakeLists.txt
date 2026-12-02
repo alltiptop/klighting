@@ -28,7 +28,6 @@ qt_add_resources(asus_g615lw asus_g615lw_translations
 qt_add_lupdate(SOURCE_TARGETS ambient_asus_g615lw asus_g615lw TS_FILES ${ASUS_TS_FILES}
     OPTIONS -no-obsolete -locations relative)
 
-install(FILES install/legacy-plugins.txt DESTINATION "${KDE_INSTALL_DATADIR}/klighting/drivers/asus-g615lw")
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()

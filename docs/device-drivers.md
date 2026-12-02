@@ -239,9 +239,7 @@ A typical Qt 6 installation uses
 `/usr/lib/qt6/plugins/ambient-led/drivers/v4/`. Incompatible metadata, invalid layouts
 or duplicate driver IDs are reported; unrelated valid drivers still work. Repeated
 references to the same canonical library are ignored. Qt pins plugin code for
-pending callbacks/metatypes. The
-[local installer](../tools/install-local.sh) replaces its supported modules atomically;
-see the bundled driver's notes for its migration behavior.
+pending callbacks/metatypes.
 
 Host tests use synthetic descriptions and modules for discovery, independent
 presets/disable/reconnect, gradients, layers, saved devices and QML controls.
@@ -275,13 +273,6 @@ libraries with `find_package`/`pkg_check_modules` inside the module and list its
 CI packages in `dependencies.arch`, one package name per line. Document other
 platform packages in the module's README. Keep translated strings and translation
 resource prefixes local as well.
-
-The `local_bundle` target uses CMake install rules, including module-owned assets.
-When replacing historical plugin filenames, install `legacy-plugins.txt` under
-`${KDE_INSTALL_DATADIR}/klighting/drivers/<driver-id>/`. Each line is `vN/basename`;
-the installer retires exactly that basename and its `_devN` variants from the
-corresponding driver API directory, excluding files in the current payload.
-Do not add model-specific branches to shared installers or execute migration hooks.
 
 Check the host without a module using
 `-DKLIGHTING_DISABLED_DRIVERS="directory-name;another-directory"` in a fresh build.

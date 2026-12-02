@@ -59,7 +59,6 @@ def main():
         print('Run python3 tools/check.py --format.', file=sys.stderr)
     # KCM context objects are documented by narrowly scoped inline suppressions.
     lint = subprocess.run([qmllint, "--unqualified", "info", *map(str, qml)], cwd=ROOT, check=False)
-    subprocess.run(['bash', '-n', str(ROOT / 'tools/install-local.sh')], check=True)
     for path in (ROOT / 'tools').glob('*.py'):
         compile(path.read_bytes(), str(path), 'exec')
     if failed or lint.returncode:

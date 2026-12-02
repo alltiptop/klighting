@@ -12,8 +12,8 @@ See [driver modules](src/drivers/) for supported hardware and module-specific re
 ## Build
 
 Linux with KDE Plasma. Current CMake minimums: **CMake 3.25, C++20, Qt 6.10,
-ECM 6.26 and KWin 6.7**. Build against the installed KWin version.
-Tested only on Manjaro (Arch-based), with KWin 6.7.5, Qt 6.11.2 and ECM 6.30.
+ECM 6.26 and KWin 6.7**. Build the native plugins against the exact installed
+KWin version. KWin 6.8 requires a C++23 compiler for targets using its headers.
 Compatibility below these configured minimums has not been established.
 
 <details>
@@ -93,7 +93,7 @@ ctest --test-dir build --output-on-failure
 
 ## Install and run
 
-For a new installation:
+Install or update the build and open Lighting settings:
 
 ```sh
 sudo cmake --install build
@@ -101,7 +101,7 @@ kcmshell6 kcm_ambientled
 ```
 
 Apply starts `klightingd`; **Enable Ambient screen capture** adds screen colors. The same editor is available in KDE System
-Settings under **Appearance & Style → Lighting**. For updates, staging and D-Bus
+Settings under **Appearance & Style → Lighting**. For updates and D-Bus
 reload commands, see [installation](docs/install.md). Rebuild after KWin updates.
 
 ## Add a driver

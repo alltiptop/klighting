@@ -8,8 +8,9 @@ discover module declarations; adding a model must not require editing a central 
 
 ## Build and checks
 
-Requires Linux, CMake 3.25+, Ninja, C++20, Qt 6.10+, ECM 6.26+ and KWin 6.7 development
-headers. Install Qt Core/Gui/DBus/Widgets/Quick/QuickControls2/Test/LinguistTools;
+Requires Linux, CMake 3.25+, Ninja, C++20, Qt 6.10+, ECM 6.26+ and development
+headers matching the installed KWin (6.7+). KWin 6.8 headers require C++23.
+Install Qt Core/Gui/DBus/Widgets/Quick/QuickControls2/Test/LinguistTools;
 KF6 CoreAddons/Config/KCMUtils/GuiAddons/I18n/Service/Kirigami; the KDE Qt Quick
 Controls desktop style; libusb-1.0; and KWin's development dependencies (Wayland,
 libepoxy, libdrm, Vulkan headers/loader). Dependencies are installed separately;
@@ -95,7 +96,7 @@ package list. Driver packages come from each module's `dependencies.arch`; new m
 automatically affect the image without central edits. Update the snapshot and tool
 baseline together after validating the new stack.
 
-Checks, the full KWin build, CTest and bundle validation run as an unprivileged user
+Checks, the full KWin build, CTest and a staged CMake install run as an unprivileged user
 without network access. A separate 500 MB `ccache` persists across runs with matching
 image inputs. Image size, installed package sizes/versions, cache statistics and failure
 logs are retained as artifacts. Both caches can be discarded without affecting correctness.

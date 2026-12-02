@@ -111,17 +111,28 @@ void AmbientEffect::discardSampler()
         (void)m_sampler.release();
     }
 }
-void AmbientEffect::paintScreen(const RenderTarget& target, const RenderViewport& viewport, int mask,
-    const Region& region, LogicalOutput* screen)
+AmbientEffect::PaintResult AmbientEffect::paintScreen(const RenderTarget& target,
+    const RenderViewport& viewport, int mask, const Region& region, LogicalOutput* screen)
 {
     const bool outermost = !m_painting;
     QScopedValueRollback<bool> painting(m_painting, true);
+#ifdef KLIGHTING_KWIN_PAINT_RETURNS_BOOL
+    if (!effects->paintScreen(target, viewport, mask, region, screen))
+        return false;
+#else
     effects->paintScreen(target, viewport, mask, region, screen);
-    if (!outermost || !isActive() || screen != m_screen || m_framesPerSecond == 0)
-        return;
+#endif
+    if (outermost && isActive() && screen == m_screen)
+        capturePaintedScreen(target, viewport);
+#ifdef KLIGHTING_KWIN_PAINT_RETURNS_BOOL
+    return true;
+#endif
+}
+void AmbientEffect::capturePaintedScreen(const RenderTarget& target, const RenderViewport& viewport)
+{
     ++m_screenPaints;
     const QRect area = captureRegion(
-        screen->geometryF(), viewport.renderRect(), viewport.scale(), m_bottomOnly, m_bottomPercent);
+        m_screen->geometryF(), viewport.renderRect(), viewport.scale(), m_bottomOnly, m_bottomPercent);
     if (area.isEmpty()) {
         ++m_skippedBounds;
         return;

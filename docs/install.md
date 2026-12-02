@@ -2,35 +2,15 @@
 
 ## Install
 
-Preview paths, then install with permission to write to the configured prefix:
+Build against the installed KWin and install from the same build directory.
+When updating plugins loaded in KWin, log out of Plasma before installing
+and run the install command from a text console.
 
 ```sh
-DESTDIR="$PWD/stage" cmake --install build
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build --parallel
 sudo cmake --install build
 ```
-
-Do not overwrite a library currently loaded in KWin. Log out before replacing a
-running installation, or use the atomic [local installer](../tools/install-local.sh)
-for a verified artifact bundle. Build it from the configured CMake install rules;
-driver libraries and assets are included automatically. Python 3.11+ is required
-for the installer. Use only a trusted local build: checksums detect corruption,
-not malicious native code.
-
-```sh
-cmake --build build --target local_bundle
-tools/install-local.sh --check build/local-bundle
-sudo tools/install-local.sh build/local-bundle
-```
-
-The installer honors the configured installation paths, preserves backups under
-`/var/lib/klighting/backups/` and prints activation commands. It does not restart
-processes or change user settings. Each driver declares its own legacy plugin aliases.
-
-The installer checks each plugin in a separate process before writing system files.
-When invoked with sudo, checks run as the invoking user, never as root. A missing
-dependency, crash or timeout rejects the bundle. For a normal CMake installation,
-run `ctest --test-dir build -R plugin_loading_tests --output-on-failure` first.
-These checks do not exercise rendering or hardware.
 
 Reopen **Lighting** and **Apply** to start/reload `klightingd`. The service starts
 automatically at graphical login. It owns colors, presets, notifications and power

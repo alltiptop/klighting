@@ -21,13 +21,19 @@ public:
     bool isActive() const override;
     bool blocksDirectScanout() const override { return isActive(); }
     int requestedEffectChainPosition() const override { return 0; }
-    void paintScreen(const KWin::RenderTarget& target, const KWin::RenderViewport& viewport, int mask,
+#ifdef KLIGHTING_KWIN_PAINT_RETURNS_BOOL
+    using PaintResult = bool;
+#else
+    using PaintResult = void;
+#endif
+    PaintResult paintScreen(const KWin::RenderTarget& target, const KWin::RenderViewport& viewport, int mask,
         const KWin::Region& region, KWin::LogicalOutput* screen) override;
     QString debug(const QString& parameter) const override;
 
 private:
     void configure(int fps, const QVariantMap& options);
     void selectScreen();
+    void capturePaintedScreen(const KWin::RenderTarget& target, const KWin::RenderViewport& viewport);
     void resetCapture();
     void discardSampler();
     void failCapture(const QString& error);

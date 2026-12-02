@@ -4,7 +4,9 @@
 #include <QProcess>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <effect/effect.h>
 #include <plugin.h>
+#include <utility>
 
 class PluginLoadingTest : public QObject
 {
@@ -13,8 +15,10 @@ private Q_SLOTS:
     void installedMetadataNeedsNoNativeCode()
     {
         const auto build = Ambient::componentInfo(Ambient::Component::Service).value("buildId");
-        for (const auto* path : { EFFECT_PLUGIN_PATH, INTEGRATION_PLUGIN_PATH }) {
+        for (const auto& [path, iid] : { std::pair { EFFECT_PLUGIN_PATH, EffectPluginFactory_iid },
+                 std::pair { INTEGRATION_PLUGIN_PATH, PluginFactory_iid } }) {
             QPluginLoader loader(path);
+            QCOMPARE(loader.metaData().value("IID").toString(), QString::fromLatin1(iid));
             const auto info = Ambient::installedComponentInfo(QString::fromUtf8(path), true);
             QCOMPARE(info.value("buildId"), build);
             QVERIFY(!loader.isLoaded());

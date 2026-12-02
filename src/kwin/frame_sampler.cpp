@@ -23,7 +23,7 @@ namespace
         {
             blend = glIsEnabled(GL_BLEND);
             scissor = glIsEnabled(GL_SCISSOR_TEST);
-            desktop = !KWin::EglContext::currentContext()->isOpenGLES();
+            desktop = epoxy_is_desktop_gl();
             if (desktop) {
                 srgb = glIsEnabled(GL_FRAMEBUFFER_SRGB);
                 glDisable(GL_FRAMEBUFFER_SRGB);

@@ -48,10 +48,6 @@ clients may also interfere with this interface on affected kernels. The driver d
 not modify kernel, Wine or other applications' settings. A successful USB transfer
 is not evidence that every physical lamp displayed the intended color.
 
-The [local installer](../../../tools/install-local.sh) atomically replaces the stable
-effect/ASUS driver filenames and retires older v1/v2/v3/v4 ASUS copies, preserving
-third-party modules. This module declares its aliases in [install/legacy-plugins.txt](install/legacy-plugins.txt).
-
 ## Diagnostics
 
 `ambient_probe` without a test flag only lists discovered devices. Explicit tests

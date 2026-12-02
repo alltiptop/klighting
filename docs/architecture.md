@@ -156,7 +156,7 @@ Server plugins link with `-z defs` and `-z now`: missing dependencies fail the b
 and symbols are resolved at load time rather than on the first rendered frame.
 `klighting-plugin-check` tests each binary in a separate unprivileged process, with a
 five-second deadline and core dumps disabled. It loads dependencies without creating
-plugin instances. The local installer runs this check before replacing any files.
+plugin instances. The `plugin_loading_tests` test runs these checks.
 This catches loading failures, not faulty rendering or arbitrary native-code bugs.
 The settings controller disables Ambient startup before a load/unload request and
 re-enables it only after KWin confirms loading. Capture errors stop further sampling until an explicit retry.
