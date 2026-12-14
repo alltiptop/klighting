@@ -19,8 +19,8 @@ if [[ ! $clang_version =~ version\ 23\. ]]; then
     echo "The formatting baseline requires clang-format 23; found: $clang_version." >&2
     exit 1
 fi
-if [[ $qt_version != 6.11.* ]]; then
-    echo "The formatting baseline requires Qt tools 6.11; found: $qt_version." >&2
+if [[ $qt_version != 6.* ]]; then
+    echo "The formatting baseline requires Qt tools 6; found: $qt_version." >&2
     exit 1
 fi
 

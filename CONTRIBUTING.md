@@ -64,7 +64,7 @@ cmake --build build --target lint
 ```
 
 C++ follows [.clang-format](.clang-format); QML follows [.qmlformat.ini](.qmlformat.ini).
-The formatting baseline uses clang-format 23 and Qt tools 6.11. If tools are installed
+The formatting baseline uses clang-format 23 and Qt 6 tools. If tools are installed
 outside normal locations, set `CLANG_FORMAT`, `QMLFORMAT` and `QMLLINT` to their executables.
 The checker excludes vendored skills and build outputs. QML errors and type/property warnings fail the check. Unqualified-access diagnostics
 are informational because KCMs and their delegates use dynamic creation contexts;
@@ -80,33 +80,29 @@ physical mapping or firmware behavior.
 
 ## Continuous integration
 
-The build workflow prepares an image from [.github/ci/Dockerfile](.github/ci/Dockerfile),
-using pinned `archlinux:base` and the 2026-10-01 package archive: clang-format 23.1.1,
-Qt 6.11.2 and KWin 6.7.5. Explicit tools replace the `base-devel` group; package caches,
-manuals, documentation and wallpapers are excluded. KWin's runtime dependencies remain necessary
+The build workflow pulls `archlinux:base` and installs current Arch packages when
+building the [CI image](.github/ci/Dockerfile). The image includes individual build tools
+and omits package caches, manuals, documentation and wallpapers. KWin's runtime dependencies remain necessary
 for native plugin checks, and UI tests use offscreen rendering without a Plasma session.
 
 The desktop matrix tests PulseAudio and pipewire-pulse separately because their
 distribution server packages conflict.
 
-BuildKit caches the prepared image in Actions; no registry publication is needed.
-The first run or an evicted cache installs packages; subsequent runs reuse the image
-layers. Its tiny build context contains only the Dockerfile, install script and merged
+The image build context contains only the Dockerfile, install script and merged
 package list. Driver packages come from each module's `dependencies.arch`; new manifests
-automatically affect the image without central edits. Update the snapshot and tool
-baseline together after validating the new stack.
+automatically affect the image without central edits.
 
 Checks, the full KWin build, CTest and a staged CMake install run as an unprivileged user
-without network access. A separate 500 MB `ccache` persists across runs with matching
+without network access. A 500 MB `ccache` persists across runs with matching
 image inputs. Image size, installed package sizes/versions, cache statistics and failure
-logs are retained as artifacts. Both caches can be discarded without affecting correctness.
+logs are retained as artifacts.
 
 Dependency vulnerability scanning is limited to dependencies managed by this
 project. Currently all external application libraries come from the distribution;
 there are no vendored libraries or downloaded dependency manifests to scan.
 System packages and the CI base image are outside this check's scope.
 
-Secret scanning uses checksum-pinned Gitleaks 8.30.1 and scans all fetched history,
+Secret scanning uses the latest Gitleaks 8 release and scans all fetched history,
 including intermediate PR commits. For PRs, both the scanner wrapper and policy come
 from the base revision; proposed ignore files and inline allow comments are ignored.
 Bootstrap changes to this workflow through a reviewed push to the default branch.
